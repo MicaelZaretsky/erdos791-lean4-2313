@@ -45,7 +45,7 @@ Explicit threshold proved inside `Erdos791Upper.erdos791_record_tight`: $N_0 = 3
 | 2016 | S. M. Alzahrani (M.S. Thesis, Kent State) | `0.45504` | `2.1976` | Unpublished M.S. thesis (advisor: G. Yu) |
 | **2026** | **This repository (Lean 4.24.0 Core)** | **`21617/50000 = 0.43234`** | **`2.312994`** | **Period-6 Laplace($\frac{1}{2}$) × 64L Dual-Cone × Selective 3×3 PSD3W** |
 
-*(Constructive side: Mrose 1979 $2/7 = 0.285714$ [$g^2/n \le 3.5$], Kohonen 2017 $85/294 = 0.289116$ [$g^2/n \le 3.4588$]. Continuous primal relaxation barrier: $c^*_{\mathrm{cont}} \ge 0.4017$, $g^2/n \le 2.490$.)*
+> **Note:** On the constructive side, Mrose (1979) achieved $2/7 \approx 0.285714$ ($g^2/n \le 3.5$) and Kohonen (2017) achieved $85/294 \approx 0.289116$ ($g^2/n \le 3.4588$). Continuous primal relaxation barrier: $c^{\ast}_{\mathrm{cont}} \ge 0.4017$ ($g^2/n \le 2.490$).
 
 <p align="center">
   <img src="paper/figures/fig1_record_timeline.png" width="88%" alt="Historical progression of Erdős #791 lower bounds">
@@ -57,7 +57,7 @@ Explicit threshold proved inside `Erdos791Upper.erdos791_record_tight`: $N_0 = 3
 
 1. **Period-6 Bandwidth ($R = 36$, $\theta_{\max} = 6$) & Adaptive 64-Leaf Pythagorean Dual-Cone:** Phase space of $L_A(z_r)^2$ ($r \in \{6, 12, 18, 24\}$) is partitioned into 64 acute cones bounded by exact integer Pythagorean unit rays $(x, y, d) \in \mathbb{Z}^3$ ($x^2 + y^2 = d^2$, zero square roots), including rotated quadrants `(21, 20, 29)` and active non-multiple-of-6 positive weights on `39/64` leaves.
 2. **Single-Sigma Laplace Tilt ($\lambda = 1/2$) + Flat 16-Anchor Box Certification:** Exponential reweighting $\rho_n = (4n-1)/(4n+1)$ suppresses the overflow tail $(n, 2n]$ while preserving a 1D kernel reduction $K(x,y) = e^{-(x+y)/2}\tilde{K}(|x-y|)$ and certifying a degree-4 rational trigonometric lower envelope $E_{\mathrm{trig}}(t) \le e^{t/2}$ via a WHNF-free 16-anchor interval table (`EnvAnchorWit`).
-3. **Beyond-LP Selective 3×3 Sylvester-Minor PSD Lifting + Signed Weight Envelope $W(x)$:** Replaces circular Cauchy–Schwarz on negative harmonics ($r \le 15$) with an exact integer 3×3 positive-semidefinite matrix $Q_r$ on $(L_0, \operatorname{Re} L_r, \operatorname{Im} L_r)$ and folds linear cross-terms into a signed 1D upper bound $W(x) \le W_{\max}$. Deployed selectively via `Option Psd3WData` on the two bottleneck leaves — **`leaf_12`** (`0.43242 -> 0.42900`, $-0.00342$) and **`leaf_57`** (`0.43264 -> 0.43233`, $-0.00030$) — strictly breaking the 64-leaf plain Laplace LP floor (`0.43264`).
+3. **Beyond-LP Selective 3×3 Sylvester-Minor PSD Lifting + Signed Weight Envelope $W(x)$:** Replaces circular Cauchy–Schwarz on negative harmonics ($r \le 15$) with an exact integer 3×3 positive-semidefinite matrix $Q_r$ on $(L_0, \mathrm{Re}\, L_r, \mathrm{Im}\, L_r)$ and folds linear cross-terms into a signed 1D upper bound $W(x) \le W_{\max}$. Deployed selectively via `Option Psd3WData` on the two bottleneck leaves — **`leaf_12`** (`0.43242 -> 0.42900`, $-0.00342$) and **`leaf_57`** (`0.43264 -> 0.43233`, $-0.00030$) — strictly breaking the 64-leaf plain Laplace LP floor (`0.43264`).
 4. **Unified Fejér–Riesz–Lukács Unit-Circle Arc SOS in Lean 4 Core:** `checkTrigArcReal` (even cosine kernel $\tilde{K}$) and `checkTrigArcGen` (3-multiplication Gaussian complex cross-correlation for $G_{\mathrm{eff}}$ and $W$), with exact integer final ratio checks (`checkRatioInt`).
 
 <p align="center">
