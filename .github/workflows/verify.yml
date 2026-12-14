@@ -1,0 +1,31 @@
+name: Verify Lean 4.24.0 Proof & 64-Leaf Certificate
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install NumPy for independent certificate audit
+        run: pip install numpy
+
+      - name: Install Lean 4.24.0 via elan
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:v4.24.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Run full verification (SHA-256 + static + 64-leaf cert + Lean 4.24.0 kernel + _root_ audit)
+        run: python3 verify.py --lean --timeout 1200

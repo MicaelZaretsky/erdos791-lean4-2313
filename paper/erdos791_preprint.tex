@@ -1,0 +1,483 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=teal!70!black,urlcolor=blue!65!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{gray!7},
+  frame=single,
+  rulecolor=\color{gray!35},
+  breaklines=true,
+  columns=fullflexible
+}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Qi}{\mathbb{Q}(i)}
+\newcommand{\RePart}{\operatorname{Re}}
+\newcommand{\ImPart}{\operatorname{Im}}
+
+% =========================================================================
+% NOTE BEFORE arXiv SUBMISSION: Replace author name, affiliation, and email.
+% =========================================================================
+\title{\textbf{A Machine-Checked Lower Bound $g(n)^2 / n \ge 50000 / 21617 > 2.31299$ for Finite Additive $2$-Bases via Laplace-Tilted Dual-Cone Fourier Analysis and Selective $3\times 3$ Semidefinite Lifting}}
+
+\author{Micael Zaretsky%
+\thanks{Email: \texttt{dzmicaeldz@gmail.com}. Reproducibility bundle and standalone Lean~4.24.0 proof available at \url{https://github.com/MicaelZaretsky/erdos791-lean4-2313}.}}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A finite set $A \subset \Z_{\ge 0}$ is an \emph{additive $2$-basis} for $\{0,1,\dots,n\}$ if every integer $m \in \{0,1,\dots,n\}$ can be written as $m = a + b$ with $a,b \in A$. Let $g(n)$ denote the minimum cardinality of such a set, and equivalently let $n(k)$ denote the largest integer $n$ admitting a $2$-basis of size $k$ (Rohrbach's problem; Erd\H{o}s Problem~\#791). We prove that for every $n \ge 3 \cdot 10^{12}$ and every additive $2$-basis $A$ of $\{0,\dots,n\}$,
+\[
+  100000\, n \;\le\; 43234\, |A|^2,
+\]
+yielding the asymptotic bounds
+\[
+  \limsup_{k\to\infty}\frac{n(k)}{k^2} \;\le\; \frac{21617}{50000} \;=\; 0.43234
+  \qquad\Longleftrightarrow\qquad
+  \liminf_{n\to\infty}\frac{g(n)^2}{n} \;\ge\; \frac{50000}{21617} \;=\; 2.3129944\ldots
+\]
+This improves the published record $n(k)/k^2 \le 0.4585$ ($g(n)^2/n \ge 2.181\ldots$) of Yu~(2015) by $-0.02616$ ($+0.132$ in $g(n)^2/n$) and breaks both the $2.30$ and $2.31$ barriers.
+
+Our proof combines four rational, composable analytic mechanisms: (i) a period-$6$ Fourier basis ($R=36$, $\theta_{\max}=6$) with an adaptive $64$-leaf phase partition using exact Pythagorean unit rays over $\Qi$, including active non-multiple-of-$6$ positive weights on $39/64$ leaves; (ii) a single-sigma Laplace tilt ($\lambda = 1/2$) certified via a degree-$4$ trigonometric lower envelope $E_{\mathrm{trig}}(t) \le e^{t/2}$ and a flat $16$-anchor interval table; (iii) a beyond-LP selective $3\times 3$ Sylvester-minor positive-semidefinite lifting $Q_r \succeq 0$ coupled with a signed one-dimensional weight envelope $W(x) \le W_{\max}$, gated on $\max(|p_r|,|q_r|)>2\cdot 10^{-6}$ and deployed selectively on the two bottleneck leaves (\texttt{leaf\_12} dropping from $0.43242$ to $0.42900$, and \texttt{leaf\_57} from $0.43264$ to $0.43233$); and (iv) a unified Fej\'er--Riesz--Luk\'acs unit-circle arc sum-of-squares checker. The entire argument is formally verified end-to-end in standalone Lean~4.24.0 Core with zero external dependencies (no Mathlib, no \texttt{native\_decide}, no \texttt{set\_option}, $8{,}952$ lines, $363$ theorems and lemmas, depending solely on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}).
+
+Finally, we report a quantitative diagnostic of the continuous relaxation: a multi-start primal construction achieves $c^*_{\mathrm{cont}} \ge 0.4017$ ($g^2/n \le 2.490$, strictly exceeding $\pi/8 \approx 0.3927$), while dual inspection of \texttt{leaf\_57} and converged cross-frequency Hermitian PSD experiments explain why degree-$2$ Fourier/SDP relaxations plateau near $0.430$--$0.432$ due to Dirac-spike excess concentration.
+\end{abstract}
+
+\noindent\textbf{2020 Mathematics Subject Classification.} Primary 11B13; Secondary 11Y16, 68V20, 90C22.\\
+\noindent\textbf{Keywords.} Finite additive $2$-bases, Rohrbach's problem, Erd\H{o}s Problem \#791, Laplace-tilted Fourier analysis, Pythagorean dual-cone partitioning, semidefinite lifting, Lean 4 formalization.
+
+% =========================================================================
+\section{Introduction and Main Result}
+\label{sec:intro}
+% =========================================================================
+
+Let $n \ge 0$ be an integer. A finite subset $A \subset \Z_{\ge 0}$ is called an \emph{unrestricted finite additive $2$-basis} for $\{0,1,\dots,n\}$ if
+\[
+  \{0,1,\dots,n\} \;\subseteq\; A + A \;=\; \{a + b : a, b \in A\}.
+\]
+Denote by $g(n)$ the minimum cardinality $|A|$ of a finite additive $2$-basis for $\{0,1,\dots,n\}$, and equivalently by $n(k)$ the largest integer $n$ for which there exists a $2$-basis of size $k$ covering $\{0,1,\dots,n\}$. Clearly $\binom{|A|+1}{2} \ge n+1$, giving the trivial counting bound $g(n)^2/n \ge 2 - o(1)$, i.e., $n(k)/k^2 \le 1/2 + o(1)$.
+
+Initiated by Rohrbach~\cite{Rohrbach1937} and popularized by Erd\H{o}s~\cite{Erdos1973} (listed as Erd\H{o}s Problem~\#791~\cite{BloomErdos791}), the central question is to determine the asymptotic behavior of $g(n)/\sqrt{n}$ as $n\to\infty$. Notice the distinction from \emph{restricted} additive $2$-bases (where one imposes $A \subseteq [0, n/2]$, eliminating overflow sums in $(n, 2n]$, for which Yu~\cite{Yu2009} proved $\limsup n/k_r(n)^2 \le 0.419822$): in the unrestricted setting $A \subseteq [0, n]$ considered here, elements in $(n/2, n]$ may freely contribute to $[0, n]$ while creating overflow pairs in $(n, 2n]$.
+
+On the constructive (upper-bound on $g(n)^2/n$) side, Rohrbach showed $g(n)^2/n \le 4$, Mrose~\cite{Mrose1979} proved $g(n)^2/n \le 7/2$ ($n(k)/k^2 \ge 2/7$, disproving $g(n) \sim 2\sqrt{n}$), and Kohonen~\cite{Kohonen2017} established the current constructive record $n(k)/k^2 \ge 85/294 \approx 0.289116$ ($g(n)^2/n \le 294/85 \approx 3.458824$). On the analytic (lower-bound on $g(n)^2/n$) side, successive improvements were obtained by Rohrbach~\cite{Rohrbach1937}, Moser~\cite{Moser1960}, Moser--Pounder--Riddell~\cite{MPR1969}, Klotz~\cite{Klotz1969}, G\"unt\"urk--Nathanson~\cite{GN2006}, and Yu~\cite{Yu2015}, who established the long-standing published record $n(k)/k^2 \le 0.4585$ ($g(n)^2/n \ge 2.181\ldots$), refined in the unpublished M.S.\ thesis of Alzahrani~\cite{Alzahrani2016} to $0.45504$ ($g(n)^2/n \ge 2.1976$). Table~\ref{tab:history} and Figure~\ref{fig:timeline} summarize this $89$-year trajectory together with our progression of formally verified milestones.
+
+\begin{table}[htbp]
+\centering
+\caption{Historical progression of asymptotic upper bounds on $\limsup_{k\to\infty} n(k)/k^2$ (equivalently lower bounds on $\liminf_{n\to\infty} g(n)^2/n$) for unrestricted finite additive $2$-bases.}
+\label{tab:history}
+\small
+\begin{tabular}{@{}llcc l@{}}
+\toprule
+Year & Reference & $\limsup n(k)/k^2 \le$ & $\liminf g(n)^2/n \ge$ & Method / Verification \\
+\midrule
+1937 & Rohrbach~\cite{Rohrbach1937} & $0.4992$ & $2.0032$ & Combinatorial counting \\
+1960 & Moser~\cite{Moser1960} & $0.4903$ & $2.0396$ & First Fourier-analytic method \\
+1969 & Moser--Pounder--Riddell~\cite{MPR1969} & $0.4847$ & $2.0631$ & Refined Fourier moments \\
+1969 & Klotz~\cite{Klotz1969} & $0.4802$ & $2.0825$ & Hybrid combinatorial--Fourier \\
+2006 & G\"unt\"urk--Nathanson~\cite{GN2006} & $0.4789$ & $2.0881$ & Two-variable Fourier kernel \\
+2015 & Yu~\cite{Yu2015} & $0.4585$ & $2.1810$ & Published record (\texttt{erdosproblems.com/791}) \\
+2016 & Alzahrani~\cite{Alzahrani2016} & $0.45504$ & $2.1976$ & Unpublished M.S.\ thesis (Kent State) \\
+\midrule
+2026 & Milestone R3 (\texttt{MA-2026-001}) & $4527/10000 = 0.45270$ & $2.208968$ & Period-$4$ Fourier LP (Lean~4) \\
+2026 & Milestone R4 (\texttt{MA-2026-014}) & $277/625 = 0.44320$ & $2.256318$ & $16$-leaf Dual-Cone (Lean~4) \\
+2026 & Milestone R5 (\texttt{MA-2026-016}) & $4391/10000 = 0.43910$ & $2.277386$ & $40$-leaf Dual-Cone (Lean~4) \\
+\textbf{2026} & \textbf{This work (\texttt{MA-2026-023})} & $\mathbf{21617/50000 = 0.43234}$ & $\mathbf{2.312994}$ & \textbf{$64$L $P{=}6$ Laplace($\frac{1}{2}$) $\times$ Selective $3{\times}3$ PSD3W (Lean~4)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\linewidth]{figures/fig1_record_timeline.pdf}
+  \caption{Historical progression of asymptotic lower bounds on $\liminf_{n\to\infty} g(n)^2/n$ (left axis) and upper bounds on $\limsup_{k\to\infty} n(k)/k^2$ (right axis) from Rohrbach~(1937) to Theorem~\ref{thm:main}, together with our numerical continuous primal barrier $g^2/n \le 2.490$ ($c^*_{\mathrm{cont}} \ge 0.4017$; Section~\ref{sec:limits}).}
+  \label{fig:timeline}
+\end{figure}
+
+\begin{theorem}[Main Theorem --- Machine-Checked in Lean 4.24.0 Core]
+\label{thm:main}
+Let $N_0 = 3 \cdot 10^{12}$. For every integer $n \ge N_0$ and every finite list $A \subset \N$ without duplicates (\texttt{A.Nodup}) such that $\{0, 1, \dots, n\} \subseteq A + A$, we have
+\[
+  100000\, n \;\le\; 43234\, |A|^2.
+\]
+\end{theorem}
+
+\begin{corollary}
+\label{cor:asymp}
+For unrestricted finite additive $2$-bases,
+\[
+  \limsup_{k\to\infty} \frac{n(k)}{k^2} \;\le\; \frac{21617}{50000} \;=\; 0.43234,
+  \qquad
+  \liminf_{n\to\infty} \frac{g(n)^2}{n} \;\ge\; \frac{50000}{21617} \;=\; 2.31299440\ldots
+\]
+\end{corollary}
+
+\paragraph{Key innovations.}
+Classical Fourier-LP methods for additive $2$-bases suffer from three structural bottlenecks: (1)~they discard the phase of the squared trigonometric sum $F(r)^2$, (2)~they treat the target interval $[0, n]$ and the overflow tail $(n, 2n]$ symmetrically, and (3)~they relax negative-weight quadratic terms $-2 w_{m,r}|F(r)|^2$ solely via the $2\times 2$ circular Cauchy--Schwarz bound $u_r^2 + v_r^2 \le (2 w_{m,r})^2$. Our proof lifts all three bottlenecks simultaneously while keeping every certificate rational and elementary:
+\begin{enumerate}
+  \item \textbf{Period-$6$ bandwidth and adaptive Pythagorean dual-cone partitioning (Section~\ref{sec:cones}):} switching from $P=4$ to $P=6$ ($R=36$, $\theta_{\max}=6.0$) and partitioning the phase of $L_A(z_r)^2$ ($r\in\{6,12,18,24\}$) into $64$ acute cones bounded by exact Pythagorean unit rays $(x,y,d)\in\Z^3$ eliminates all square roots while unlocking positive weights $w_{p,r}>0$ on non-multiple-of-$6$ harmonics ($39/64$ leaves).
+  \item \textbf{Single-sigma Laplace tilt with flat anchor-box certification (Section~\ref{sec:laplace}):} exponentially reweighting $a\mapsto e^{-\lambda a/n}$ ($\lambda=1/2$) suppresses the overflow tail $(n, 2n]$ while preserving a one-dimensional kernel reduction $K(x,y) = e^{-\lambda(x+y)}\tilde{K}(|x-y|)$ and certifying $e^{-t/2} E_{\mathrm{trig}}(t) \le 1$ in $4.8\,\mathrm{s}$ via a flat $16$-anchor interval table.
+  \item \textbf{Selective $3\times 3$ Sylvester-minor PSD lifting + signed weight envelope $W(x)$ (Section~\ref{sec:psd3w}):} replacing circular Cauchy--Schwarz with an exact integer $3\times 3$ positive-semidefinite matrix $Q_r$ on $(L_0, \RePart L_A(z_r), \ImPart L_A(z_r))$ and folding the linear cross-terms into a signed $1\mathrm{D}$ upper envelope $W(x) \le W_{\max}$ breaks the $64$-leaf plain Laplace floor ($0.43264$) by activating selectively on just two bottleneck leaves (\texttt{leaf\_12} and \texttt{leaf\_57}).
+  \item \textbf{Standalone zero-Mathlib Lean~4.24.0 Core verification (Section~\ref{sec:lean}):} a unified Fej\'er--Riesz--Luk\'acs unit-circle arc sum-of-squares checker with $3$-multiplication Gaussian complex cross-correlation verifies all $64$ leaves in $\sim 6$--$8$ minutes on commodity hardware with zero trusted external code.
+\end{enumerate}
+
+% =========================================================================
+\section{Laplace-Tilted Fourier Framework and Period-$6$ Arithmetic}
+\label{sec:laplace}
+% =========================================================================
+
+\subsection{Reduction to $[0, n]$ and representation parity}
+Given $n \ge N_0 = 3\cdot 10^{12}$ and a duplicate-free list $A$ with $\{0,\dots,n\} \subseteq A+A$, let $A' = A \cap \{0,\dots,n\}$ and $k = |A'| \le |A|$. Clearly $\{0,\dots,n\} \subseteq A' + A'$ and $A'+A' \subseteq \{0,\dots,2n\}$. If $k \ge 10^{-6} n$ then $100000\,n \le 43234\,k^2$ holds trivially since $n \ge 3\cdot 10^{12}$; hence we may assume $10^6 k \le n$ throughout.
+
+For $m \in \{0,\dots,2n\}$, define the ordered representation count
+\[
+  \nu(m) \;=\; |\{(a,b) \in A' \times A' : a + b = m\}|.
+\]
+For every $m \in \{0,\dots,n\}$, there exists $(a,b)\in A'^2$ with $a+b=m$. Whenever $m \notin 2A'$, we necessarily have $a \ne b$, so both $(a,b)$ and $(b,a)$ contribute and $\nu(m) \ge 2$. Since $|2A'| \le k$, the shifted excess
+\[
+  e(m) \;:=\; \nu(m) - 2\cdot \mathbf{1}_{m \le n}
+\]
+satisfies $e(m) \ge 0$ for all $m \in \{0,\dots,2n\}$ except at most $k$ diagonal values $m = 2a \le n$ where $e(m) = -1$. Consequently,
+\[
+  \sum_{m=0}^{2n} \nu(m) \;=\; k^2, \qquad \sum_{m=0}^{2n} e(m) \;=\; k^2 - 2(n+1),
+\]
+and the total contribution of the $\le k$ diagonal exceptions is $O(k) = O(10^{-6} n)$, absorbed rigorously into the explicit $O(k/n)$ error margins of the Lean~4 proof.
+
+\subsection{Single-sigma Laplace exponential sums and $1\mathrm{D}$ kernel reduction}
+Fix the Laplace tilt parameter $\lambda = 1/2$ and period $P = 6$ with bandwidth $R = 36$ ($\theta_r = r/6$ for $r=1,\dots,36$). In exact rational arithmetic over $\Qi$, define the rational decay base and stereographic unit-circle step:
+\[
+  \rho_n \;:=\; \frac{4n - 1}{4n + 1} \;=\; e^{-1/(2n)} + O(n^{-3}),
+  \qquad
+  \zeta_n \;:=\; \frac{1 - t_n^2 + 2 i t_n}{1 + t_n^2} \in \Qi,
+\]
+where $|\zeta_n|^2 = 1$ identically and $t_n \in \Q$ approximates $\tan(\alpha_6 / (2n))$ with $\alpha_6 = 1047197/1000000 < \pi/3$. The period-$6$ primitive sixth-root approximation is given by the exact Pell Pythagorean rational
+\[
+  w_6 \;=\; \frac{16947843}{33895685} + i\,\frac{29354524}{33895685} \in \Qi,
+  \qquad 16947843^2 + 29354524^2 = 33895685^2,
+\]
+satisfying $|w_6|^2 = 1$ identically and $w_6^6 \approx 1$. For each $r \in \{0,1,\dots,R\}$, define the Laplace-tilted exponential sum
+\[
+  L_r \;:=\; \sum_{a \in A'} \rho_n^a \, \zeta_n^{r a} \in \Qi,
+  \qquad\text{so that } L_0 = \sum_{a \in A'} \rho_n^a \in \Q_{>0}
+\]
+and $L_r^2 = \sum_{m=0}^{2n} \nu(m)\, \rho_n^m\, \zeta_n^{rm}$. The key structural property enabling a purely one-dimensional kernel check under Laplace tilting is the following elementary factorization.
+
+\begin{lemma}[$1\mathrm{D}$ Kernel Reduction under Single-Sigma Laplace Tilt]
+\label{lem:lap1d}
+Let $w_0 \in \R$ and $w_{p,r}, w_{m,r} \ge 0$ ($r = 1,\dots,R$). Define the cosine polynomial
+\[
+  \tilde{K}(u) \;:=\; w_0 + \sum_{r=1}^R 2(w_{p,r} - w_{m,r})\cos(\alpha_6 r u).
+\]
+If $\tilde{K}(u) \ge 0$ for all $u \in [0, 1]$, then
+\[
+  w_0 L_0^2 + \sum_{r=1}^R 2(w_{p,r} - w_{m,r}) |L_r|^2
+  \;=\; \sum_{a,b \in A'} \rho_n^{a+b}\,\tilde{K}\!\left(\frac{|a-b|}{n}\right) + O(k^2/n)
+  \;\ge\; O(k^2/n).
+\]
+\end{lemma}
+\begin{proof}
+Since $\zeta_n$ lies on the unit circle, $|L_r|^2 = \sum_{a,b\in A'} \rho_n^{a+b}\RePart(\zeta_n^{r(a-b)})$. Factoring out the strictly positive weight $\rho_n^{a+b} > 0$ from every pair $(a,b)\in A'^2$ yields $\sum_{a,b\in A'} \rho_n^{a+b} \tilde{K}_{\mathrm{disc}}(|a-b|)$, which is nonnegative whenever the discrete cosine kernel $\tilde{K}_{\mathrm{disc}}$ is nonnegative on the arc $[0, \alpha_6]$ (certified directly on $\zeta_n^d$ in Lean~4 without any $O(k^2/n)$ discretization error on $\tilde{K}$).
+\end{proof}
+
+\subsection{Degree-$4$ trigonometric lower envelope $E_{\mathrm{trig}}$ and flat anchor-box certification}
+To upper-bound the weighted excess sum $\sum_{m=0}^{2n} e(m)\,\rho_n^m\,(C_0 - G_{\mathrm{eff}}(m/n))$ by $M_{\mathrm{final}} \sum_{m=0}^{2n} e(m) = M_{\mathrm{final}}(k^2 - 2n)$, it suffices to establish $M_{\mathrm{base}} E_{\mathrm{trig}}(t) + \delta_M + G_{\mathrm{eff}}(t) - C_0 \ge 0$ on $[0, 2]$ together with a single certificate-independent inequality
+\begin{equation}
+\label{eq:env}
+  \rho_n^m \, E_{\mathrm{trig}}(\zeta_n^m) \;\le\; 1 \qquad \text{for all } 0 \le m \le 2n.
+\end{equation}
+For $\lambda = 1/2$, we construct a compact degree-$4$ trigonometric lower envelope in the period-$6$ basis ($D_E = 10^4$):
+\[
+  E_{\mathrm{trig}}(\theta)
+  \;=\; \frac{1}{10^4}\!\left(22120 + \sum_{k=1}^{4} \bigl(a_k \cos(k\theta) + b_k \sin(k\theta)\bigr)\right),
+\]
+with exact integer coefficients $a_E = (-15681, 3596, 75, -113)$ and $b_E = (1677, 3031, -1078, 66)$. Across $t\in[0,2]$, $e^{-t/2} E_{\mathrm{trig}}(t) \in [0.999693, 0.999855]$, losing less than $3.1 \times 10^{-4}$ relative to exact $e^{t/2}$.
+
+In formal verification, naive recursive interval arithmetic on \eqref{eq:env} triggers call-by-name WHNF blowup inside Lean's kernel. We eliminate this completely via a two-step flat certification:
+\begin{enumerate}
+  \item A degree-$4$ arc-SOS bound certifies the discrete-step slope bound $|E_{\mathrm{trig}}'(t)| \le B_{\mathrm{up}} = 777/10^6$ (\texttt{funcE\_deriv\_bound}, \texttt{env\_one\_step}).
+  \item A flat $16$-anchor witness table (\texttt{EnvAnchorWit}, $K_{\mathrm{grid}} = 16$) checks $16$ precomputed rational interval boxes sequentially (\texttt{cert\_env\_grid}, compiling in $4.8\,\mathrm{s}$ with zero axioms), coupled with the two-sided rational bracket $606530659/10^9 < e^{-1/2} < 606530660/10^9$ (giving $I_0 = (1-e^{-1/2})/(1/2) \le 7869387/10^7$ and $\rho_n^m$ tracking \texttt{rho\_track} quantified over the full range $m \le 2n$).
+\end{enumerate}
+
+% =========================================================================
+\section{Adaptive Pythagorean Dual-Cone Phase Partitioning}
+\label{sec:cones}
+% =========================================================================
+
+In a single-certificate Fourier LP, positive weights $w_{p,r} > 0$ are penalized via the phase-blind triangle inequality $|L_r|^2 = |L_r^2| \le 2n |I_r| + \sum_m e(m)\rho_n^m$. To recover phase information without introducing square roots or irrational numbers, we partition the complex plane containing $L_r^2 \in \Qi$ into acute cones bounded by exact Pythagorean unit rays.
+
+\begin{definition}[Pythagorean Cone]
+A \emph{Pythagorean unit ray} is a triple $(x, y, d) \in \Z^3$ with $d > 0$ and $x^2 + y^2 = d^2$. Given two rays $e_1 = (x_1, y_1, d_1)$ and $e_2 = (x_2, y_2, d_2)$ with $\det(e_1, e_2) := x_1 y_2 - y_1 x_2 > 0$, a point $z \in \Qi$ lies in the cone $\mathcal{C}(e_1, e_2)$ if
+\[
+  x_1 \ImPart(z) - y_1 \RePart(z) \;\ge\; 0
+  \qquad\text{and}\qquad
+  y_2 \RePart(z) - x_2 \ImPart(z) \;\ge\; 0.
+\]
+\end{definition}
+
+\begin{lemma}[Dual-Cone Linearization, \texttt{Erdos791Upper.cone\_wp\_bound}]
+\label{lem:cone}
+Suppose $z = L_r^2 \in \mathcal{C}(e_1, e_2)$ with $\det(e_1, e_2) > 0$, $w_{p,r} \ge 0$, and $a_r, b_r \in \Q$ satisfy
+\[
+  2 w_{p,r} d_j \;\le\; a_r x_j + b_r y_j \qquad (j \in \{1, 2\}).
+\]
+Then $2 w_{p,r} |L_r|^2 = 2 w_{p,r} |z| \le a_r \RePart(z) + b_r \ImPart(z)$.
+\end{lemma}
+\begin{proof}
+Because $\det(e_1, e_2) > 0$, every $z \in \mathcal{C}(e_1, e_2)$ admits a unique nonnegative decomposition $z = \lambda_1 (x_1 + i y_1) + \lambda_2 (x_2 + i y_2)$ with $\lambda_1, \lambda_2 \ge 0$. By the triangle inequality and $x_j^2 + y_j^2 = d_j^2$, $|z| \le \lambda_1 d_1 + \lambda_2 d_2$. Multiplying by $2 w_{p,r} \ge 0$ and applying $2 w_{p,r} d_j \le a_r x_j + b_r y_j$ yields $2 w_{p,r}|z| \le \lambda_1(a_r x_1 + b_r y_1) + \lambda_2(a_r x_2 + b_r y_2) = a_r \RePart(z) + b_r \ImPart(z)$.
+\end{proof}
+
+Applying Lemma~\ref{lem:cone} absorbs $+2 w_{p,r}|L_r|^2$ directly into the effective coefficients $u_{\mathrm{eff}, r} = u_r - a_r$, $v_{\mathrm{eff}, r} = v_r - b_r$ of the single $1\mathrm{D}$ trigonometric polynomial $G_{\mathrm{eff}}(t)$, completely eliminating the free penalty $2 w_{p,r}(1 - |I_r|)$ on coned frequencies. Our exhaustive $64$-leaf tree splits on the integer harmonics $r \in \{6, 12, 18, 24\}$ ($\theta \in \{1,2,3,4\}$) using standard quadrants (\texttt{split4}), rotated quadrants (\texttt{split4\_rot}) with rays $(\pm 21, \pm 20, 29)$ and $(\mp 20, \pm 21, 29)$ so axis cuts do not bisect extremizer phases, and adaptive Pythagorean bisections (\texttt{bisect}) with denominators in $\{1, 13, 29, 101, 113\}$. Furthermore, on unconed harmonics $r \not\equiv 0 \pmod 6$, allowing $w_{p,r} \ge 0$ via the triangle inequality $|L_r|^2 \le 2n|I_r| + \sum_m e(m)\rho_n^m$ is active on $39/64$ leaves and contributes materially to lowering the $64$-leaf plain Laplace floor to $0.43263658$.
+
+% =========================================================================
+\section{Beyond Linear Programming: Selective $3\times 3$ Sylvester-Minor PSD Lifting and Signed Weight Envelope $W(x)$}
+\label{sec:psd3w}
+% =========================================================================
+
+In standard Fourier LP, each negative-weight frequency $-2 w_{m,r}|L_r|^2$ is relaxed by the $2\times 2$ circular Cauchy--Schwarz bound $u_r^2 + v_r^2 \le (2 w_{m,r})^2$, corresponding to the $2\times 2$ PSD form on $(\RePart L_r, \ImPart L_r)$. To break past the linear-programming ceiling, we couple $(\RePart L_r, \ImPart L_r)$ with the real $0$-th harmonic $L_0 = \sum_{a\in A'}\rho_n^a > 0$.
+
+\begin{lemma}[Integer $3\times 3$ Sylvester-Minor PSD Lifting, \texttt{Erdos791Upper.psd3\_wm\_bound}]
+\label{lem:psd3}
+For a harmonic $r \in \{1,\dots,R_W\}$ ($R_W = 15$), let $w_{m,r}, s_r \ge 0$ and $u_r, v_r, p_r, q_r \in \Q$ be such that the symmetric $3\times 3$ matrix
+\[
+  Q_r \;=\; \begin{pmatrix}
+    2 s_r & p_r & q_r \\
+    p_r & 4 w_{m,r} - 2 u_r & -2 v_r \\
+    q_r & -2 v_r & 4 w_{m,r} + 2 u_r
+  \end{pmatrix}
+\]
+satisfies Sylvester's principal-minor conditions $2 s_r > 0$, $(2 s_r)(4 w_{m,r} - 2 u_r) - p_r^2 > 0$, and $\det(Q_r) \ge 0$. Then for every $L_0 \in \Q$ and $L_r = x + i y \in \Qi$,
+\begin{equation}
+\label{eq:psd3}
+  -2 w_{m,r} |L_r|^2 \;\le\; s_r L_0^2 + L_0(p_r \RePart L_r + q_r \ImPart L_r) - \bigl(u_r \RePart(L_r^2) + v_r \ImPart(L_r^2)\bigr).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Expanding $\frac{1}{2}(L_0, x, y) Q_r (L_0, x, y)^T \ge 0$ gives
+\[
+  s_r L_0^2 + L_0(p_r x + q_r y) + 2 w_{m,r}(x^2 + y^2) - u_r(x^2 - y^2) - 2 v_r x y \;\ge\; 0.
+\]
+Since $x^2 + y^2 = |L_r|^2$, $x^2 - y^2 = \RePart(L_r^2)$, and $2xy = \ImPart(L_r^2)$, rearranging yields~\eqref{eq:psd3}. Positivity of $v^T Q_r v$ follows directly from the exact rational completion of squares using the three integer Sylvester minors (\texttt{psd3\_int\_quad\_nonneg}), requiring zero floating-point arithmetic or square roots.
+\end{proof}
+
+Summing \eqref{eq:psd3} over $r = 1,\dots,R_W$ produces the linear cross-term
+\[
+  L_0 \sum_{r=1}^{R_W} (p_r \RePart L_r + q_r \ImPart L_r)
+  \;=\; L_0 \sum_{a \in A'} \rho_n^a \, W\!\left(\frac{a}{n}\right),
+  \qquad
+  W(x) \;:=\; \sum_{r=1}^{R_W} \bigl(p_r \cos(\alpha_6 r x) + q_r \sin(\alpha_6 r x)\bigr).
+\]
+Because $\rho_n^a > 0$ and $L_0 > 0$, any certified $1\mathrm{D}$ upper bound $W(x) \le W_{\max}$ on $[0, 1]$ (where $W_{\max} \in \Q$ is \emph{signed} and may be strictly negative!) yields $L_0 \sum_{a\in A'} \rho_n^a W(a/n) \le W_{\max} L_0^2$. Consequently, the entire $3\times 3$ PSD lift collapses cleanly into an effective $0$-th weight
+\[
+  w_{0,\mathrm{eff}} \;:=\; w_0 + W_{\max} + \sum_{r=1}^{R_W} s_r,
+\]
+routing the gain directly through $L_0^2$ without modifying the $1\mathrm{D}$ kernel $\tilde{K}(u)$ and without incurring any extra $k^2$ cost!
+
+\paragraph{Two crucial engineering insights for exact integer certification.}
+First, in continuous cutting-plane SDP solutions, harmonics with small $s_r \sim 10^{-7}$ can still carry substantial off-diagonal cross-terms $|p_r|, |q_r| \sim \sqrt{s_r w_{m,r}} \sim 10^{-3}$. Gating active PSD harmonics on $s_r > 10^{-6}$ silently drops those cross-terms, inflating $W_{\max}$ and introducing a $+0.00051$ to $+0.00077$ integer rounding penalty. Gating strictly on $\max(|p_r|, |q_r|) > 2\cdot 10^{-6}$ at scale $D_{\mathrm{coeff}} = D_{wm} = 10^6$ cuts the rounding penalty by $\sim 15\times$ to $+0.000037$--$0.000052$.
+
+Second, deploying $3\times 3$ PSD universally on all $64$ leaves is both unnecessary and slow to compile. By storing the PSD witness inside an optional field \texttt{psd : Option Psd3WData} per leaf, non-bottleneck leaves take \texttt{psd := none} (skipping $W(x)$ SOS verification completely), while a selective water-filling rule $\min(C_{\mathrm{psd3W}}, C_{\mathrm{plain}})$ activates $3\times 3$ PSD strictly on the top bottleneck leaves. Table~\ref{tab:psd3w} and Figure~\ref{fig:leaves} detail the exact impact across all $64$ leaves: activating $3\times 3$ PSD on just $2/64$ leaves drops \texttt{leaf\_12} by $-0.003421$ (to $0.429000$, equivalent to $g^2/n \ge 2.331$) and \texttt{leaf\_57} from $0.432637$ to $0.432334$, strictly breaching the $64$-leaf plain Laplace LP floor ($0.432637$) and certifying $21617/50000 = 0.43234$.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of the certified $64$-leaf $P=6, R=36, R_W=15, \lambda=1/2$ certificate (\texttt{cert\_p6\_r36\_lap\_psd3W\_64L.json}) and the two active selective $3\times 3$ Sylvester PSD bottleneck leaves.}
+\label{tab:psd3w}
+\small
+\begin{tabular}{@{}lcccc l@{}}
+\toprule
+Leaf / Subset & Plain Laplace LP & Final Certified $C_{\mathrm{exact}}$ & Gain $\Delta C$ & $W_{\max} \cdot 10^6$ & Active PSD Harmonics ($r \le 15$) \\
+\midrule
+\texttt{leaf\_12} (PSD3W) & $0.43242151$ & $\mathbf{0.42900037}$ & $-0.00342114$ & $-264079$ & $\{1,3,4,6,7,11,12,14,15\}$ \\
+\texttt{leaf\_57} (PSD3W) & $0.43263658$ & $\mathbf{0.43233374}$ & $-0.00030285$ & $-878$ & $\{1,2,8,10,11,14,15\}$ \\
+Remaining $62/64$ leaves & $\le 0.43228290$ & $\le 0.43228290$ & $0$ (\texttt{none}) & $0$ & \texttt{psd := none} \\
+\midrule
+\textbf{Global worst ($64/64$)} & $0.43263658$ & $\mathbf{0.43233374 < 0.43234}$ & $-0.00030285$ & --- & $39/64$ non-mult-$6$ $w_{p,r}$ active \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\linewidth]{figures/fig2_leaf_distribution_psd3w.pdf}
+  \caption{(a)~Sorted exact certified ratios $C_{\mathrm{exact}}(\ell)$ across all $64$ leaves of \texttt{cert\_p6\_r36\_lap\_psd3W\_64L.json} (min $0.36502$, median $0.42646$, max $0.432334 < 0.43234$). (b)~Zoomed view of the top-$10$ bottleneck leaves showing the selective $3\times 3$ Sylvester PSD + signed $W(x)$ water-filling drop on \texttt{leaf\_12} and \texttt{leaf\_57} strictly below the $64$-leaf plain Laplace LP floor ($0.43264$).}
+  \label{fig:leaves}
+\end{figure}
+
+% =========================================================================
+\section{Standalone Formal Verification in Lean 4.24.0 Core}
+\label{sec:lean}
+% =========================================================================
+
+To guarantee absolute mathematical rigor --- eliminating floating-point drift, discretization gaps, missing boundary cases, or hidden assumptions --- Theorem~\ref{thm:main} is formally proved in a single self-contained Lean~4.24.0~\cite{deMouraUllrich2021} file \texttt{Erdos791\_UpperBound\_043234.lean} using strictly the Lean~4 standard Core library (zero \texttt{import} statements, zero Mathlib).
+
+\subsection{Unified unit-circle arc SOS engine}
+Earlier real-monomial Chebyshev/stereographic SOS verifiers suffer from $2^R$ binomial coefficient explosion at $R = 36$ and $25$--$41$ digit common denominators. Instead, we certify every $1\mathrm{D}$ trigonometric positivity inequality directly on a unit-circle arc via Fej\'er--Riesz--Luk\'acs decomposition:
+\[
+  T(z) \;=\; |P(z)|^2 + \ell(z)\,|Q(z)|^2 + \varepsilon_{\mathrm{rem}}(z) \;\ge\; 0,
+\]
+where $\ell(z) = c_r \RePart(z) + c_i \ImPart(z) + c_0 \ge 0$ on the target arc and $|\varepsilon_{\mathrm{rem}}(z)|$ is bounded by an exact integer $L^1$ quantization norm:
+\begin{itemize}
+  \item For the even cosine kernel $\tilde{K}$ on $[0, \pi/3]$, we use a pure-real checker \texttt{checkTrigArcReal} with $\ell_K(z) = 2\RePart(z) - 1 \ge 0$ (halving kernel work since imaginary parts vanish identically).
+  \item For $G_{\mathrm{eff}}$ on $[0, 2\arctan(7/4)] \supset [0, 2\pi/3]$ and $W$ on $[0, 2\arctan(7/12)] \supset [0, \pi/3]$, we use \texttt{checkTrigArcGen} with $\ell_G(z) = 8\RePart(z) + 14\ImPart(z) - 8 \ge 0$ and $\ell_W(z) = 24\RePart(z) + 14\ImPart(z) - 24 \ge 0$, accelerated via $3$-multiplication Gaussian complex cross-correlation (\texttt{addCross}, \texttt{trigSqGo}).
+  \item Final leaf ratio bounds clear all denominators into compact $16$-digit \texttt{Int} inequalities (\texttt{checkRatioInt}), avoiding slow kernel reduction over \texttt{Rat}.
+\end{itemize}
+All $64$ leaves are discharged by \texttt{by decide} under the default $200{,}000$ heartbeat limit (no \texttt{set\_option maxHeartbeats}, after decomposing the main inductive frequency chain \texttt{fourier\_freq\_chain\_laplace\_psd} into six modular private sub-lemmas).
+
+\subsection{Top-level statement, audit, and reproducibility}
+The namespace \texttt{Erdos791Upper} is closed prior to the top-level theorem, which uses exclusively standard \texttt{\_root\_} Core types:
+\begin{lstlisting}
+theorem erdos791_record :
+    ∃ N0 : Nat, ∀ (n : Nat) (A : List Nat),
+      n ≥ N0 →
+      A.Nodup →
+      (∀ m : Nat, m ≤ n → ∃ a ∈ A, ∃ b ∈ A, a + b = m) →
+      100000 * n ≤ 43234 * (A.length * A.length) :=
+  Erdos791Upper.erdos791_record_tight
+
+#print axioms erdos791_record
+\end{lstlisting}
+
+\noindent Independent verification with Lean~4.24.0 (\texttt{lean Erdos791\_UpperBound\_043234.lean}) exits cleanly with code~$0$, $0$ warnings, $0$ forbidden constructs (\texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{unsafe}, \texttt{partial}, \texttt{opaque}, \texttt{native\_decide}, \texttt{ofReduceBool}, \texttt{trustCompiler}, \texttt{set\_option}, \texttt{import}), and reports
+\[
+  \texttt{'erdos791\_record' depends on axioms: [propext, Classical.choice, Quot.sound]}.
+\]
+The file comprises $8{,}952$ lines ($673{,}036$ bytes, $363$ theorems/lemmas, $225$ definitions/structures) and compiles in $378$--$494\,\mathrm{s}$ single-threaded on an Intel Core i5-7300HQ CPU. Cryptographic SHA-256 digests of the reproducibility bundle are:
+\begin{itemize}
+  \item \texttt{Erdos791\_UpperBound\_043234.lean}: \texttt{\small 5a696ed5c18e8e278ea18d2234e2f2790f18016190c3bc9233db723b44500254}
+  \item \texttt{cert\_p6\_r36\_lap\_psd3W\_64L.json}: \texttt{\small 85fcde4d0286c5cbc061a6e074a8dc7beb5b1b3ab0ee01db69821001809612c9}
+\end{itemize}
+
+% =========================================================================
+\section{Structural Limits of Degree-$2$ Relaxations and Open Directions}
+\label{sec:limits}
+% =========================================================================
+
+Having pushed the formal bound to $0.43234$ ($g^2/n \ge 2.3130$), a natural question is how much further Fourier--Laplace--SDP methods can reach. We conclude with a concise numerical diagnosis of the remaining gap.
+
+\subsection{Continuous primal relaxation barrier}
+In the continuum limit, any probability measure $\mu$ on $[0, 1]$ satisfying $(\mu * \mu)(t) \ge 2c$ for all $t \in [0, 1]$ provides a feasible point for every continuous Fourier/Laplace/SDP relaxation (since none of these methods invoke discrete integrality $\nu(m) \in 2\Z$). The benchmark density $\mu_0(x) = \frac{1}{2\sqrt{x}}$ satisfies $(\mu_0 * \mu_0)(t) = \pi/4$ identically on $[0, 1]$, giving $c = \pi/8 \approx 0.392699$ ($g^2/n = 8/\pi \approx 2.5465$).
+
+Multi-start smooth log-sum-exp L-BFGS followed by sequential linear programming on $N \in \{100, 200, 400\}$ bins reveals that $\mu_0$ is \emph{not} optimal: a two-peaked density $\mu^*$ with mass concentrated near $x = 0$ and $x \approx 0.195$ reduces the overflow tail mass $\int_1^2 (\mu*\mu)(t)\,dt$ from $0.2146$ to $0.1070$ and achieves
+\[
+  c^*_{\mathrm{cont}} \;\ge\; 0.4017 \qquad \Longleftrightarrow \qquad \frac{g^2}{n} \;\le\; 2.4896.
+\]
+Hence a gap of $\approx 0.030$ remains between Theorem~\ref{thm:main} ($0.43234$) and the continuous floor ($\approx 0.402$).
+
+\subsection{Why cross-frequency PSD and standard $L^2$ moments plateau near $0.430$--$0.432$}
+To understand the source of this $0.030$ gap, we performed three targeted diagnostics:
+\begin{enumerate}
+  \item \textbf{Dual autopsy of \texttt{leaf\_57} (Figure~\ref{fig:autopsy}):} Inspecting the HiGHS dual marginals of the plain Laplace LP on \texttt{leaf\_57} ($C = 0.43249$) shows that the LP's pseudo-extremizer concentrates $71.2\%$ of its total excess $e^*(t) = (\mu*\mu)(t) - 2c\,\mathbf{1}_{[0,1]}$ into a \emph{single Dirac spike} at $t \approx 0.30$ (and $28.8\%$ near $t \approx 1.25$), attaining nearly $100\%$ Dirac Fourier sharpness $|\hat{e}^*(1)|/E_0 = 0.9835$ and $|\hat{e}^*(2)|/E_0 = 0.9372$. By contrast, the true continuous primal extremizer $\mu^*$ ($c^* \approx 0.4019$) spreads $54.6\%$ of its excess across the smooth overflow tail $(1, 1.6]$ with substantially lower Fourier sharpness ($|\hat{e}(1)|/E_0 = 0.64$, $|\hat{e}(2)|/E_0 = 0.44$, $|\hat{e}(4)|/E_0 = 0.35$).
+  \item \textbf{Converged cross-frequency Hermitian PSD ($M \succeq 0$ on $[0, 1]^2$):} Generalizing our diagonal $3\times 3$ blocks $Q_r$ to a full dense $9\times 9$ orthonormalized cross-frequency PSD matrix on $S = \{3, 6, 9, 12\}$ with adaptive $101\times 101$ $2\mathrm{D}$ nonnegativity cuts ($\min K_{2\mathrm{D}} \ge -2.7\cdot 10^{-5}$, $\lambda_{\min}(M) \ge -10^{-4}$) yields $0.44995$ on the $1$-leaf root (only $-0.0009$ below plain Laplace $0.45087$) and $\ge 0.43200$ on \texttt{leaf\_57} (at most $-0.00034$ beyond our diagonal $3\times 3$ \texttt{PSD3W} bound $0.43233$, at the cost of $2\mathrm{D}$ bivariate SOS certification). Similarly, a $2$-tilt $\{0, -\lambda\}$ extension evaluated across all $64$ leaves shifts worst-case phases across leaves and offers at most $\sim -0.0015$ to $-0.0020$ after tree regrowth. Pure doubly-nonnegative ($N\times N$ DNN) SDP without the rank-$1$ identity $|L_r|^2 = |L_r^2|$ collapses to the trivial $1/2$.
+  \item \textbf{Standard $L^2$ Parseval moments:} Because $\int_0^2 e(t)^2\,dt = \int |\hat{e}(\xi)|^2\,d\xi$ is unbounded above for continuous densities with tiny spikes at $0$ (and in discrete bases the integrality excess $\sum \nu(m)^2 \ge 2k^2 + 4E_{\mathrm{in}}$ can be absorbed into minor arcs $|\theta|\gg 1/n$), classical $L^2$ inequalities cannot prohibit the LP's Dirac spike at $t \approx 0.30$.
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\linewidth]{figures/fig3_primal_vs_lp_autopsy.pdf}
+  \caption{Autopsy of the remaining continuous gap ($0.4323$ vs.\ $0.4019$). (a)~Normalized excess $e(t)/E_0$ of the true primal density $\mu^*$ ($c^*\approx 0.4019$, teal) versus the $4$-spike dual pseudo-extremizer of \texttt{leaf\_57} (red stems, placing $71.2\%$ mass at $t\approx 0.30$). (b)~Normalized Fourier sharpness $|\hat{e}(\theta)|/E_0$ demonstrating why degree-$2$ relaxations plateau near $0.432$.}
+  \label{fig:autopsy}
+\end{figure}
+
+\paragraph{Open problems and methodological transfer.}
+Breaking decisively below $0.425$ ($g^2/n > 2.35$) appears to require a genuine \emph{degree-$4$ / Lasserre level-$2$} relaxation (or an explicit nonlinear self-convolution obstruction) proving that $e(t) = (\mu*\mu)(t) - 2c\,\mathbf{1}_{[0,1]}$ cannot place $71\%$ of its excess in a single spike at $t \approx 0.30$ without forcing a destructive atom of $\mu$ at $x \approx 0.15$. Meanwhile, our modular $5$-part Lean~4 apparatus transfers directly with minimal modification to related extremal convolution problems, notably \emph{difference bases} ($A - A \supseteq \{-n,\dots,n\}$, Erd\H{o}s Problem~\#790), \emph{continuous autocorrelation inequalities} (Erd\H{o}s--Moser / Cloninger--Steinerberger), and \emph{finite additive $h$-bases} ($h \ge 3$).
+
+\paragraph{Methodology and transparency note.}
+Computational search for the $64$-leaf Pythagorean partition tree, rational certificate generation, and Lean~4 proof synthesis were assisted by automated multi-agent optimization workflows (HiGHS LP/cutting-plane solvers and LLM-guided formalization tooling). Every mathematical claim in Theorem~\ref{thm:main} and Corollary~\ref{cor:asymp} is independently and deterministically verified from first principles by the Lean~4.24.0 kernel with zero reliance on the search heuristics or floating-point solvers.
+
+\begin{thebibliography}{13}
+
+\bibitem{Alzahrani2016}
+S.~M. Alzahrani,
+\emph{The Upper Bound of Finite Additive $2$-Bases},
+M.S.\ Thesis, Kent State University, 2016 (advisor: G.~Yu).
+
+\bibitem{BloomErdos791}
+T.~F. Bloom,
+\emph{Erd\H{o}s Problem \#791},
+\url{https://www.erdosproblems.com/791}, accessed 2026.
+
+\bibitem{deMouraUllrich2021}
+L.~de~Moura and S.~Ullrich,
+\emph{The Lean 4 Theorem Prover and Programming Language},
+in: Automated Deduction -- CADE 28, Lecture Notes in Computer Science, vol.~12699, Springer, 2021, pp.~625--635.
+
+\bibitem{Erdos1973}
+P.~Erd\H{o}s,
+\emph{Problems and results on combinatorial number theory},
+in: A Survey of Combinatorial Theory (J.~N. Srivastava et al., eds.), North-Holland, Amsterdam, 1973, pp.~117--138.
+
+\bibitem{GN2006}
+C.~S. G\"unt\"urk and M.~B. Nathanson,
+\emph{A new upper bound for finite additive bases},
+Acta Arithmetica \textbf{124} (2006), no.~3, 235--255.
+
+\bibitem{Klotz1969}
+W.~Klotz,
+\emph{Eine obere Schranke f\"ur die Reichweite einer Extremalbasis zweiter Ordnung},
+Journal f\"ur die reine und angewandte Mathematik \textbf{238} (1969), 161--168.
+
+\bibitem{Kohonen2017}
+J.~Kohonen,
+\emph{An improved lower bound for finite additive $2$-bases},
+Journal of Number Theory \textbf{174} (2017), 518--524.
+
+\bibitem{Moser1960}
+L.~Moser,
+\emph{On the representation of $1, 2, \dots, n$ by sums},
+Acta Arithmetica \textbf{6} (1960), 11--13.
+
+\bibitem{MPR1969}
+L.~Moser, J.~R. Pounder, and J.~Riddell,
+\emph{On the cardinality of $h$-bases for $n$},
+Journal of the London Mathematical Society \textbf{44} (1969), 397--407.
+
+\bibitem{Mrose1979}
+A.~Mrose,
+\emph{Untere Schranken f\"ur die Reichweiten von Extremalbasen fester Ordnung},
+Abhandlungen aus dem Mathematischen Seminar der Universit\"at Hamburg \textbf{48} (1979), 118--124.
+
+\bibitem{Rohrbach1937}
+H.~Rohrbach,
+\emph{Ein Beitrag zur additiven Zahlentheorie},
+Mathematische Zeitschrift \textbf{42} (1937), 1--30.
+
+\bibitem{Yu2009}
+G.~Yu,
+\emph{Upper bounds for finite additive $2$-bases},
+Proceedings of the American Mathematical Society \textbf{137} (2009), no.~1, 11--18.
+
+\bibitem{Yu2015}
+G.~Yu,
+\emph{A new upper bound for finite additive $h$-bases},
+Journal of Number Theory \textbf{156} (2015), 95--104.
+
+\end{thebibliography}
+
+\end{document}

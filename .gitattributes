@@ -1,0 +1,5 @@
+# Preserve exact byte-for-byte line endings so SHA-256 hashes match across Windows/Linux/macOS and GitHub Actions CI
+Erdos791_UpperBound_043234.lean -text
+cert_p6_r36_lap_psd3W_64L.json -text
+*.sh text eol=lf
+*.yml text eol=lf

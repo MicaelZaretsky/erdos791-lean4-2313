@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A Machine-Checked Lower Bound g(n)^2/n >= 50000/21617 for Finite Additive 2-Bases</title>
+<style>
+  @page { size: A4; margin: 20mm 20mm 22mm 20mm; }
+  body {
+    font-family: "Computer Modern Serif", "STIX Two Text", "Cambria", "Georgia", serif;
+    font-size: 10.6pt;
+    line-height: 1.48;
+    color: #111827;
+    max-width: 760px;
+    margin: 24px auto;
+    padding: 0 18px;
+    background: #ffffff;
+  }
+  .title-block { text-align: center; margin-bottom: 18px; }
+  h1.paper-title { font-size: 16.5pt; line-height: 1.28; font-weight: 700; margin: 0 0 10px 0; }
+  .author { font-size: 11.2pt; margin: 4px 0; }
+  .date { font-size: 10pt; color: #4b5563; margin-bottom: 12px; }
+  .abstract {
+    margin: 14px 28px 16px 28px;
+    font-size: 9.6pt;
+    line-height: 1.42;
+    text-align: justify;
+  }
+  .abstract-title { text-align: center; font-weight: 700; margin-bottom: 4px; font-size: 10pt; }
+  .meta-line { font-size: 9.2pt; margin: 4px 0 14px 0; color: #374151; }
+  h2 { font-size: 12.6pt; margin: 20px 0 8px 0; border-bottom: 0.7px solid #e5e7eb; padding-bottom: 2px; page-break-after: avoid; }
+  h3 { font-size: 11pt; margin: 13px 0 5px 0; page-break-after: avoid; }
+  p { margin: 6px 0 9px 0; text-align: justify; }
+  .math-disp { text-align: center; margin: 10px 0; font-size: 10.6pt; }
+  .thm, .lem, .cor, .defn {
+    margin: 11px 0;
+    padding: 8px 12px;
+    background: #f8fafc;
+    border-left: 3px solid #1d4ed8;
+    page-break-inside: avoid;
+  }
+  .thm-head { font-weight: 700; font-style: normal; }
+  .thm-body { font-style: italic; }
+  .proof { margin: 4px 0 11px 0; text-align: justify; }
+  .proof-head { font-style: italic; font-weight: 600; }
+  .qed { float: right; font-style: normal; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 8.9pt;
+    page-break-inside: avoid;
+  }
+  caption { font-size: 9.1pt; margin-bottom: 5px; text-align: left; color: #1f2937; }
+  th, td { padding: 4.5px 6px; border-bottom: 0.6px solid #d1d5db; text-align: left; }
+  th { border-top: 1.3px solid #111827; border-bottom: 1px solid #111827; font-weight: 700; background: #f9fafb; }
+  tr:last-child td { border-bottom: 1.3px solid #111827; }
+  td.num, th.num { text-align: center; }
+  tr.highlight td { font-weight: 700; background: #fef2f2; }
+  figure { margin: 14px 0; text-align: center; page-break-inside: avoid; }
+  figure img { max-width: 100%; height: auto; border: 0.5px solid #e5e7eb; }
+  figcaption { font-size: 8.9pt; color: #374151; text-align: justify; margin-top: 5px; }
+  pre {
+    font-family: "Consolas", "DejaVu Sans Mono", monospace;
+    font-size: 8.6pt;
+    background: #f3f4f6;
+    border: 0.7px solid #d1d5db;
+    padding: 8px 10px;
+    overflow-x: auto;
+    line-height: 1.38;
+    page-break-inside: avoid;
+  }
+  code { font-family: "Consolas", "DejaVu Sans Mono", monospace; font-size: 8.8pt; }
+  ol.refs { font-size: 9pt; padding-left: 22px; }
+  ol.refs li { margin-bottom: 4px; text-align: justify; }
+  .mat { display: inline-table; vertical-align: middle; border-left: 1.2px solid #111827; border-right: 1.2px solid #111827; padding: 0 5px; margin: 0 3px; }
+  .mat tr td { border: none; padding: 1px 6px; text-align: center; font-size: 9.5pt; }
+  .sha { font-size: 7.9pt; word-break: break-all; }
+</style>
+</head>
+<body>
+
+<div class="title-block">
+  <h1 class="paper-title">A Machine-Checked Lower Bound <i>g</i>(<i>n</i>)<sup>2</sup>/<i>n</i> &ge; 50000/21617 &gt; 2.31299 for Finite Additive 2-Bases via Laplace-Tilted Dual-Cone Fourier Analysis and Selective 3&times;3 Semidefinite Lifting</h1>
+  <div class="author">Micael Zaretsky</div>
+  <div class="date">December 2026 &nbsp;&middot;&nbsp; Preprint Preview (LaTeX source: <code>erdos791_preprint.tex</code>)</div>
+</div>
+
+<div class="abstract">
+  <div class="abstract-title">Abstract</div>
+  A finite set <i>A</i> &subset; <b>Z</b><sub>&ge;0</sub> is an <i>additive 2-basis</i> for {0, 1, &hellip;, <i>n</i>} if every integer <i>m</i> &isin; {0, 1, &hellip;, <i>n</i>} can be written as <i>m</i> = <i>a</i> + <i>b</i> with <i>a</i>, <i>b</i> &isin; <i>A</i>. Let <i>g</i>(<i>n</i>) denote the minimum cardinality of such a set, and equivalently let <i>n</i>(<i>k</i>) denote the largest integer <i>n</i> admitting a 2-basis of size <i>k</i> (Rohrbach's problem; Erd&#337;s Problem #791). We prove that for every <i>n</i> &ge; 3 &middot; 10<sup>12</sup> and every additive 2-basis <i>A</i> of {0, &hellip;, <i>n</i>}, 100000<i>n</i> &le; 43234|<i>A</i>|<sup>2</sup>, yielding
+  <div class="math-disp">lim sup<sub><i>k</i>&rarr;&infin;</sub> <i>n</i>(<i>k</i>)/<i>k</i><sup>2</sup> &le; 21617/50000 = 0.43234 &nbsp;&nbsp;&Longleftrightarrow;&nbsp;&nbsp; lim inf<sub><i>n</i>&rarr;&infin;</sub> <i>g</i>(<i>n</i>)<sup>2</sup>/<i>n</i> &ge; 50000/21617 = 2.3129944&hellip;</div>
+  This improves the published record <i>n</i>(<i>k</i>)/<i>k</i><sup>2</sup> &le; 0.4585 (<i>g</i>(<i>n</i>)<sup>2</sup>/<i>n</i> &ge; 2.181&hellip;) of Yu (2015) by &minus;0.02616 (+0.132 in <i>g</i>(<i>n</i>)<sup>2</sup>/<i>n</i>) and breaks both the 2.30 and 2.31 barriers. Our proof combines a period-6 Fourier basis (<i>R</i> = 36) with a 64-leaf Pythagorean dual-cone phase partition, a single-sigma Laplace tilt (&lambda; = 1/2) certified via a degree-4 trigonometric lower envelope and a flat 16-anchor interval table, a selective beyond-LP 3&times;3 Sylvester-minor positive-semidefinite lifting <i>Q<sub>r</sub></i> &succeq; 0 coupled with a signed 1D weight envelope <i>W</i>(<i>x</i>) &le; <i>W</i><sub>max</sub> (active on <code>leaf_12</code> and <code>leaf_57</code>), and a unified Fej&eacute;r&ndash;Riesz&ndash;Luk&aacute;cs unit-circle arc sum-of-squares checker. The entire argument is formally verified in standalone Lean 4.24.0 Core (zero Mathlib, 8,952 lines, 363 theorems/lemmas, axioms strictly <code>[propext, Classical.choice, Quot.sound]</code>). Finally, we report a continuous primal construction attaining <i>c</i><sup>*</sup><sub>cont</sub> &ge; 0.4017 (<i>g</i><sup>2</sup>/<i>n</i> &le; 2.490) and dual/SDP diagnostics explaining why degree-2 relaxations plateau near 0.430&ndash;0.432.
+</div>
+
+<div class="meta-line">
+  <b>MSC 2020:</b> Primary 11B13; Secondary 11Y16, 68V20, 90C22.<br>
+  <b>Keywords:</b> Finite additive 2-bases, Rohrbach's problem, Erd&#337;s Problem #791, Laplace tilt, Pythagorean dual-cone, semidefinite lifting, Lean 4.
+</div>
+
+<h2>1. Introduction and Main Result</h2>
+<p>Let <i>n</i> &ge; 0 be an integer. A finite subset <i>A</i> &subset; <b>Z</b><sub>&ge;0</sub> is an <i>unrestricted finite additive 2-basis</i> for {0, 1, &hellip;, <i>n</i>} if {0, 1, &hellip;, <i>n</i>} &sube; <i>A</i> + <i>A</i>. Denote by <i>g</i>(<i>n</i>) the minimum cardinality |<i>A</i>| of such a set, and equivalently by <i>n</i>(<i>k</i>) the largest <i>n</i> admitting a 2-basis of size <i>k</i>. Initiated by Rohrbach [11] and listed as Erd&#337;s Problem #791 [2, 4], the problem asks for the asymptotic behavior of <i>g</i>(<i>n</i>)/&radic;<i>n</i>. Note the distinction from <i>restricted</i> 2-bases (imposing <i>A</i> &sube; [0, <i>n</i>/2], for which Yu [12] proved <i>n</i>/<i>k<sub>r</sub></i>(<i>n</i>)<sup>2</sup> &le; 0.419822): here <i>A</i> &sube; [0, <i>n</i>] freely creates overflow sums in (<i>n</i>, 2<i>n</i>].</p>
+<p>Constructively, Mrose [10] showed <i>n</i>(<i>k</i>)/<i>k</i><sup>2</sup> &ge; 2/7 (<i>g</i><sup>2</sup>/<i>n</i> &le; 3.5) and Kohonen [7] established the current constructive record 85/294 &approx; 0.289116 (<i>g</i><sup>2</sup>/<i>n</i> &le; 3.458824). Analytically, improvements by Rohrbach [11], Moser [8], Moser&ndash;Pounder&ndash;Riddell [9], Klotz [6], G&uuml;nt&uuml;rk&ndash;Nathanson [5], and Yu [13] brought the published record to 0.4585 (<i>g</i><sup>2</sup>/<i>n</i> &ge; 2.1810), refined in Alzahrani's M.S. thesis [1] to 0.45504.</p>
+
+<table>
+  <caption><b>Table 1.</b> Historical progression of asymptotic bounds for unrestricted finite additive 2-bases (Erd&#337;s Problem #791).</caption>
+  <thead>
+    <tr><th>Year</th><th>Reference</th><th class="num">lim sup <i>n</i>(<i>k</i>)/<i>k</i><sup>2</sup> &le;</th><th class="num">lim inf <i>g</i>(<i>n</i>)<sup>2</sup>/<i>n</i> &ge;</th><th>Method / Verification</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1937</td><td>Rohrbach [11]</td><td class="num">0.4992</td><td class="num">2.0032</td><td>Combinatorial counting</td></tr>
+    <tr><td>1960</td><td>Moser [8]</td><td class="num">0.4903</td><td class="num">2.0396</td><td>First Fourier-analytic method</td></tr>
+    <tr><td>1969</td><td>Moser&ndash;Pounder&ndash;Riddell [9]</td><td class="num">0.4847</td><td class="num">2.0631</td><td>Refined Fourier moments</td></tr>
+    <tr><td>1969</td><td>Klotz [6]</td><td class="num">0.4802</td><td class="num">2.0825</td><td>Hybrid combinatorial&ndash;Fourier</td></tr>
+    <tr><td>2006</td><td>G&uuml;nt&uuml;rk&ndash;Nathanson [5]</td><td class="num">0.4789</td><td class="num">2.0881</td><td>Two-variable Fourier kernel</td></tr>
+    <tr><td>2015</td><td>Yu [13]</td><td class="num">0.4585</td><td class="num">2.1810</td><td>Published record (<code>erdosproblems.com/791</code>)</td></tr>
+    <tr><td>2016</td><td>Alzahrani [1]</td><td class="num">0.45504</td><td class="num">2.1976</td><td>Unpublished M.S. thesis (Kent State)</td></tr>
+    <tr><td>2026</td><td>Milestone R3 (<code>MA-2026-001</code>)</td><td class="num">4527/10000 = 0.45270</td><td class="num">2.208968</td><td>Period-4 Fourier LP (Lean 4)</td></tr>
+    <tr><td>2026</td><td>Milestone R4 (<code>MA-2026-014</code>)</td><td class="num">277/625 = 0.44320</td><td class="num">2.256318</td><td>16-leaf Dual-Cone (Lean 4)</td></tr>
+    <tr><td>2026</td><td>Milestone R5 (<code>MA-2026-016</code>)</td><td class="num">4391/10000 = 0.43910</td><td class="num">2.277386</td><td>40-leaf Dual-Cone (Lean 4)</td></tr>
+    <tr class="highlight"><td>2026</td><td>This work (<code>MA-2026-023</code>)</td><td class="num">21617/50000 = 0.43234</td><td class="num">2.312994</td><td>64L P=6 Laplace(1/2) &times; Selective 3&times;3 PSD3W (Lean 4)</td></tr>
+  </tbody>
+</table>
+
+<figure>
+  <img src="figures/fig1_record_timeline.png" alt="Historical progression of Erdős #791 lower bounds">
+  <figcaption><b>Figure 1.</b> Historical progression of asymptotic lower bounds on lim inf <i>g</i>(<i>n</i>)<sup>2</sup>/<i>n</i> (left axis) and upper bounds on lim sup <i>n</i>(<i>k</i>)/<i>k</i><sup>2</sup> (right axis) from Rohrbach (1937) to Theorem 1.1, together with the continuous primal relaxation barrier <i>g</i><sup>2</sup>/<i>n</i> &le; 2.490 (<i>c</i><sup>*</sup><sub>cont</sub> &ge; 0.4017; Section 6).</figcaption>
+</figure>
+
+<div class="thm">
+  <span class="thm-head">Theorem 1.1 (Main Theorem &mdash; Machine-Checked in Lean 4.24.0 Core).</span>
+  <span class="thm-body">Let N<sub>0</sub> = 3 &middot; 10<sup>12</sup>. For every integer n &ge; N<sub>0</sub> and every finite duplicate-free list A &subset; <b>N</b> (<code>A.Nodup</code>) such that {0, 1, &hellip;, n} &sube; A + A, we have 100000 n &le; 43234 |A|<sup>2</sup>.</span>
+</div>
+
+<div class="cor">
+  <span class="thm-head">Corollary 1.2.</span>
+  <span class="thm-body">For unrestricted finite additive 2-bases, lim sup<sub>k&rarr;&infin;</sub> n(k)/k<sup>2</sup> &le; 21617/50000 = 0.43234, and equivalently lim inf<sub>n&rarr;&infin;</sub> g(n)<sup>2</sup>/n &ge; 50000/21617 = 2.31299440&hellip;</span>
+</div>
+
+<h2>2. Laplace-Tilted Fourier Framework and Period-6 Arithmetic</h2>
+<p>Given <i>A</i> covering {0, &hellip;, <i>n</i>}, restrict to <i>A'</i> = <i>A</i> &cap; {0, &hellip;, <i>n</i>} of size <i>k</i> = |<i>A'</i>| &le; |<i>A</i>| (assuming 10<sup>6</sup><i>k</i> &le; <i>n</i>, else Theorem 1.1 is immediate). The ordered representation count &nu;(<i>m</i>) = |{(<i>a</i>, <i>b</i>) &isin; <i>A'</i><sup>2</sup> : <i>a</i> + <i>b</i> = <i>m</i>}| satisfies &nu;(<i>m</i>) &ge; 2 for all <i>m</i> &isin; {0, &hellip;, <i>n</i>} \ 2<i>A'</i>; thus <i>e</i>(<i>m</i>) := &nu;(<i>m</i>) &minus; 2 &middot; <b>1</b><sub><i>m</i>&le;<i>n</i></sub> &ge; 0 up to at most <i>k</i> diagonal entries with <i>e</i>(2<i>a</i>) = &minus;1, and &sum;<sub><i>m</i>=0</sub><sup>2<i>n</i></sup> <i>e</i>(<i>m</i>) = <i>k</i><sup>2</sup> &minus; 2(<i>n</i>+1).</p>
+<p>We fix Laplace tilt &lambda; = 1/2, period <i>P</i> = 6, bandwidth <i>R</i> = 36 (&theta;<sub><i>r</i></sub> = <i>r</i>/6), rational decay &rho;<sub><i>n</i></sub> = (4<i>n</i> &minus; 1)/(4<i>n</i> + 1), stereographic unit step &zeta;<sub><i>n</i></sub> &isin; <b>Q</b>(<i>i</i>) approximating <i>e</i><sup><i>i</i>&alpha;<sub>6</sub>/<i>n</i></sup> (&alpha;<sub>6</sub> = 1047197/1000000 &lt; &pi;/3), and exact Pell sixth-root rotation <i>w</i><sub>6</sub> = (16947843 + 29354524<i>i</i>)/33895685 (|<i>w</i><sub>6</sub>|<sup>2</sup> = 1). Define <i>L<sub>r</sub></i> := &sum;<sub><i>a</i>&isin;<i>A'</i></sub> &rho;<sub><i>n</i></sub><sup><i>a</i></sup> &zeta;<sub><i>n</i></sub><sup><i>ra</i></sup>.</p>
+
+<div class="lem">
+  <span class="thm-head">Lemma 2.1 (1D Kernel Reduction under Single-Sigma Laplace Tilt).</span>
+  <span class="thm-body">If K&#771;(u) := w<sub>0</sub> + &sum;<sub>r=1</sub><sup>R</sup> 2(w<sub>p,r</sub> &minus; w<sub>m,r</sub>) cos(&alpha;<sub>6</sub> r u) &ge; 0 on [0, 1], then w<sub>0</sub> L<sub>0</sub><sup>2</sup> + &sum;<sub>r=1</sub><sup>R</sup> 2(w<sub>p,r</sub> &minus; w<sub>m,r</sub>)|L<sub>r</sub>|<sup>2</sup> = &sum;<sub>a,b&isin;A'</sub> &rho;<sub>n</sub><sup>a+b</sup> K&#771;<sub>disc</sub>(|a &minus; b|) &ge; 0.</span>
+</div>
+
+<p>To bound the excess sum on [0, 2], we construct a degree-4 rational trigonometric lower envelope <i>E</i><sub>trig</sub>(&theta;) = 10<sup>&minus;4</sup>(22120 + &sum;<sub><i>k</i>=1</sub><sup>4</sup> (<i>a<sub>k</sub></i> cos <i>k</i>&theta; + <i>b<sub>k</sub></i> sin <i>k</i>&theta;)) with <i>a<sub>E</sub></i> = (&minus;15681, 3596, 75, &minus;113) and <i>b<sub>E</sub></i> = (1677, 3031, &minus;1078, 66), satisfying <i>e</i><sup>&minus;<i>t</i>/2</sup><i>E</i><sub>trig</sub>(<i>t</i>) &isin; [0.999693, 0.999855] on [0, 2]. In Lean 4, &rho;<sub><i>n</i></sub><sup><i>m</i></sup> <i>E</i><sub>trig</sub>(&zeta;<sub><i>n</i></sub><sup><i>m</i></sup>) &le; 1 (for all 0 &le; <i>m</i> &le; 2<i>n</i>) is proved without WHNF blowup in 4.8 s via a degree-4 derivative arc-SOS bound (<i>B</i><sub>up</sub> = 777/10<sup>6</sup>) plus a flat 16-anchor interval witness table (<code>EnvAnchorWit</code>, <code>cert_env_grid</code>) and the two-sided rational bracket 606530659/10<sup>9</sup> &lt; <i>e</i><sup>&minus;1/2</sup> &lt; 606530660/10<sup>9</sup>.</p>
+
+<h2>3. Adaptive Pythagorean Dual-Cone Phase Partitioning</h2>
+<p>A <i>Pythagorean unit ray</i> is a triple (<i>x</i>, <i>y</i>, <i>d</i>) &isin; <b>Z</b><sup>3</sup> with <i>d</i> &gt; 0 and <i>x</i><sup>2</sup> + <i>y</i><sup>2</sup> = <i>d</i><sup>2</sup>. Given rays <i>e</i><sub>1</sub>, <i>e</i><sub>2</sub> with det(<i>e</i><sub>1</sub>, <i>e</i><sub>2</sub>) = <i>x</i><sub>1</sub><i>y</i><sub>2</sub> &minus; <i>y</i><sub>1</sub><i>x</i><sub>2</sub> &gt; 0, we say <i>z</i> &isin; <b>Q</b>(<i>i</i>) lies in cone <i>C</i>(<i>e</i><sub>1</sub>, <i>e</i><sub>2</sub>) when <i>x</i><sub>1</sub> Im(<i>z</i>) &minus; <i>y</i><sub>1</sub> Re(<i>z</i>) &ge; 0 and <i>y</i><sub>2</sub> Re(<i>z</i>) &minus; <i>x</i><sub>2</sub> Im(<i>z</i>) &ge; 0.</p>
+
+<div class="lem">
+  <span class="thm-head">Lemma 3.1 (Dual-Cone Linearization, <code>Erdos791Upper.cone_wp_bound</code>).</span>
+  <span class="thm-body">If z = L<sub>r</sub><sup>2</sup> &isin; C(e<sub>1</sub>, e<sub>2</sub>) with det(e<sub>1</sub>, e<sub>2</sub>) &gt; 0, w<sub>p,r</sub> &ge; 0, and 2 w<sub>p,r</sub> d<sub>j</sub> &le; a<sub>r</sub> x<sub>j</sub> + b<sub>r</sub> y<sub>j</sub> for j &isin; {1, 2}, then 2 w<sub>p,r</sub> |L<sub>r</sub>|<sup>2</sup> &le; a<sub>r</sub> Re(L<sub>r</sub><sup>2</sup>) + b<sub>r</sub> Im(L<sub>r</sub><sup>2</sup>).</span>
+</div>
+
+<p>Our exhaustive 64-leaf tree partitions phases of <i>L<sub>r</sub></i><sup>2</sup> on <i>r</i> &isin; {6, 12, 18, 24} using standard quadrants, rotated quadrants <code>split4_rot</code> with rays (&plusmn;21, &plusmn;20, 29), and adaptive Pythagorean bisections (denominators in {1, 13, 29, 101, 113}), while allowing active non-multiple-of-6 positive weights <i>w<sub>p,r</sub></i> &gt; 0 on 39/64 leaves.</p>
+
+<h2>4. Beyond LP: Selective 3&times;3 Sylvester-Minor PSD Lifting and <i>W</i>(<i>x</i>)</h2>
+<div class="lem">
+  <span class="thm-head">Lemma 4.1 (Integer 3&times;3 Sylvester-Minor PSD Lifting, <code>Erdos791Upper.psd3_wm_bound</code>).</span>
+  <span class="thm-body">For r &le; R<sub>W</sub> = 15, suppose the symmetric 3&times;3 matrix</span>
+  <div class="math-disp">
+    <i>Q<sub>r</sub></i> =
+    <table class="mat">
+      <tr><td>2<i>s<sub>r</sub></i></td><td><i>p<sub>r</sub></i></td><td><i>q<sub>r</sub></i></td></tr>
+      <tr><td><i>p<sub>r</sub></i></td><td>4<i>w<sub>m,r</sub></i> &minus; 2<i>u<sub>r</sub></i></td><td>&minus;2<i>v<sub>r</sub></i></td></tr>
+      <tr><td><i>q<sub>r</sub></i></td><td>&minus;2<i>v<sub>r</sub></i></td><td>4<i>w<sub>m,r</sub></i> + 2<i>u<sub>r</sub></i></td></tr>
+    </table>
+  </div>
+  <span class="thm-body">satisfies 2s<sub>r</sub> &gt; 0, (2s<sub>r</sub>)(4w<sub>m,r</sub> &minus; 2u<sub>r</sub>) &minus; p<sub>r</sub><sup>2</sup> &gt; 0, and det(Q<sub>r</sub>) &ge; 0. Then &minus;2w<sub>m,r</sub>|L<sub>r</sub>|<sup>2</sup> &le; s<sub>r</sub> L<sub>0</sub><sup>2</sup> + L<sub>0</sub>(p<sub>r</sub> Re L<sub>r</sub> + q<sub>r</sub> Im L<sub>r</sub>) &minus; (u<sub>r</sub> Re(L<sub>r</sub><sup>2</sup>) + v<sub>r</sub> Im(L<sub>r</sub><sup>2</sup>)).</span>
+</div>
+
+<p>Summing over <i>r</i> = 1, &hellip;, 15 folds all linear cross-terms into the signed 1D upper envelope <i>W</i>(<i>x</i>) = &sum;<sub><i>r</i>=1</sub><sup>15</sup> (<i>p<sub>r</sub></i> cos(&alpha;<sub>6</sub><i>rx</i>) + <i>q<sub>r</sub></i> sin(&alpha;<sub>6</sub><i>rx</i>)) &le; <i>W</i><sub>max</sub> on [0, 1] (where <i>W</i><sub>max</sub> is strictly negative on both active leaves!), collapsing cleanly into <i>w</i><sub>0,eff</sub> := <i>w</i><sub>0</sub> + <i>W</i><sub>max</sub> + &sum;<i>s<sub>r</sub></i> at zero <i>k</i><sup>2</sup> cost. Gating active harmonics strictly on max(|<i>p<sub>r</sub></i>|, |<i>q<sub>r</sub></i>|) &gt; 2 &middot; 10<sup>&minus;6</sup> (instead of <i>s<sub>r</sub></i> &gt; 10<sup>&minus;6</sup>) cuts integer quantization loss by ~15&times;. Selective deployment via <code>Option Psd3WData</code> activates 3&times;3 PSD on just 2/64 bottleneck leaves, strictly breaking the 64L plain Laplace floor (0.432637).</p>
+
+<table>
+  <caption><b>Table 2.</b> Certified 64-leaf <i>P</i>=6, <i>R</i>=36, <i>R<sub>W</sub></i>=15, &lambda;=1/2 certificate and selective 3&times;3 Sylvester PSD bottleneck drops.</caption>
+  <thead>
+    <tr><th>Leaf / Subset</th><th class="num">Plain Laplace LP</th><th class="num">Final <i>C</i><sub>exact</sub></th><th class="num">Gain &Delta;<i>C</i></th><th class="num"><i>W</i><sub>max</sub> &middot; 10<sup>6</sup></th><th>Active PSD Harmonics (<i>r</i> &le; 15)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>leaf_12</code> (PSD3W)</td><td class="num">0.43242151</td><td class="num"><b>0.42900037</b></td><td class="num">&minus;0.00342114</td><td class="num">&minus;264079</td><td>{1, 3, 4, 6, 7, 11, 12, 14, 15}</td></tr>
+    <tr><td><code>leaf_57</code> (PSD3W)</td><td class="num">0.43263658</td><td class="num"><b>0.43233374</b></td><td class="num">&minus;0.00030285</td><td class="num">&minus;878</td><td>{1, 2, 8, 10, 11, 14, 15}</td></tr>
+    <tr><td>Remaining 62/64 leaves</td><td class="num">&le; 0.43228290</td><td class="num">&le; 0.43228290</td><td class="num">0 (<code>none</code>)</td><td class="num">0</td><td><code>psd := none</code></td></tr>
+    <tr class="highlight"><td>Global worst (64/64)</td><td class="num">0.43263658</td><td class="num">0.43233374 &lt; 0.43234</td><td class="num">&minus;0.00030285</td><td class="num">&mdash;</td><td>39/64 non-mult-6 <i>w<sub>p,r</sub></i> active</td></tr>
+  </tbody>
+</table>
+
+<figure>
+  <img src="figures/fig2_leaf_distribution_psd3w.png" alt="64-leaf exact certificate distribution and selective PSD3W drop">
+  <figcaption><b>Figure 2.</b> (a) Sorted exact certified ratios across all 64 leaves (min 0.36502, median 0.42646, max 0.432334 &lt; 0.43234). (b) Zoom on the top-10 bottlenecks showing selective 3&times;3 Sylvester PSD + signed <i>W</i>(<i>x</i>) dropping <code>leaf_12</code> and <code>leaf_57</code> strictly below the 64L plain Laplace floor (0.43264).</figcaption>
+</figure>
+
+<h2>5. Standalone Formal Verification in Lean 4.24.0 Core</h2>
+<p>Theorem 1.1 is formally proved in a single standalone file <code>Erdos791_UpperBound_043234.lean</code> (8,952 lines, 673,036 bytes, 363 theorems/lemmas, 225 definitions/structures) using strictly Lean 4.24.0 Core with zero <code>import</code> statements, zero Mathlib, zero <code>native_decide</code>, and zero <code>set_option</code>. Positivity of <i>K&#771;</i>, <i>G</i><sub>eff</sub>, and <i>W</i> is checked directly on unit-circle arcs via Fej&eacute;r&ndash;Riesz&ndash;Luk&aacute;cs SOS (<code>checkTrigArcReal</code> and <code>checkTrigArcGen</code> with 3-multiplication Gaussian complex cross-correlation) and cleared integer final ratio checks (<code>checkRatioInt</code>).</p>
+
+<pre>theorem erdos791_record :
+    &#8707; N0 : Nat, &#8704; (n : Nat) (A : List Nat),
+      n &#8805; N0 &#8594;
+      A.Nodup &#8594;
+      (&#8704; m : Nat, m &#8804; n &#8594; &#8707; a &#8712; A, &#8707; b &#8712; A, a + b = m) &#8594;
+      100000 * n &#8804; 43234 * (A.length * A.length) :=
+  Erdos791Upper.erdos791_record_tight
+
+#print axioms erdos791_record
+-- 'erdos791_record' depends on axioms: [propext, Classical.choice, Quot.sound]</pre>
+
+<p>Running <code>lean Erdos791_UpperBound_043234.lean</code> exits with code 0 and 0 warnings in 378&ndash;494 s single-threaded on an Intel Core i5-7300HQ CPU. Reproducibility SHA-256 hashes:</p>
+<p class="sha">
+  <code>Erdos791_UpperBound_043234.lean</code>: <code>5a696ed5c18e8e278ea18d2234e2f2790f18016190c3bc9233db723b44500254</code><br>
+  <code>cert_p6_r36_lap_psd3W_64L.json</code>: <code>85fcde4d0286c5cbc061a6e074a8dc7beb5b1b3ab0ee01db69821001809612c9</code>
+</p>
+
+<h2>6. Structural Limits of Degree-2 Relaxations and Open Directions</h2>
+<p>In the continuum relaxation ((&mu; * &mu;)(<i>t</i>) &ge; 2<i>c</i> on [0, 1]), multi-start L-BFGS + sequential LP (<i>N</i> = 100&ndash;400) constructs a two-peaked density &mu;<sup>*</sup> (peaks at <i>x</i> = 0 and <i>x</i> &approx; 0.195, tail mass 0.107 vs. 0.215 for 1/(2&radic;<i>x</i>)) achieving <i>c</i><sup>*</sup><sub>cont</sub> &ge; 0.4017 (<i>g</i><sup>2</sup>/<i>n</i> &le; 2.4896), leaving an ~0.030 gap below 0.43234.</p>
+<p>Dual inspection of <code>leaf_57</code> (Figure 3) reveals why degree-2 Fourier/SDP relaxations plateau near 0.430&ndash;0.432: the LP pseudo-extremizer packs 71.2% of its excess <i>e</i><sup>*</sup>(<i>t</i>) into a single Dirac spike at <i>t</i> &approx; 0.30 (with |<i>e&#770;</i><sup>*</sup>(1)|/<i>E</i><sub>0</sub> = 0.9835). A strictly converged dense 9&times;9 orthonormalized cross-frequency Hermitian PSD block on <i>S</i> = {3, 6, 9, 12} with adaptive 101&times;101 2D cuts reaches only &ge; 0.43200 on <code>leaf_57</code> (&le; &minus;0.00034 beyond our diagonal 3&times;3 PSD3W bound 0.43233), and standard <i>L</i><sup>2</sup> Parseval moments cannot upper-bound &int; <i>e</i>(<i>t</i>)<sup>2</sup> <i>dt</i>. Breaking below 0.425 therefore points toward degree-4 (Lasserre level-2) self-convolution obstructions, while our modular Lean 4 framework transfers directly to difference bases (Erd&#337;s #790), autocorrelation inequalities (Erd&#337;s&ndash;Moser), and finite <i>h</i>-bases.</p>
+
+<figure>
+  <img src="figures/fig3_primal_vs_lp_autopsy.png" alt="Autopsy of continuous gap between 0.4323 and 0.4019">
+  <figcaption><b>Figure 3.</b> Autopsy of the continuous gap (0.4323 vs. 0.4019). (a) Excess distribution <i>e</i>(<i>t</i>)/<i>E</i><sub>0</sub> of true continuous primal &mu;<sup>*</sup> (teal) versus LP dual spikes on <code>leaf_57</code> (red stems, 71.2% at <i>t</i> &approx; 0.30). (b) Normalized Fourier sharpness |<i>e&#770;</i>(&theta;)|/<i>E</i><sub>0</sub> illustrating why degree-2 relaxations saturate near 0.432.</figcaption>
+</figure>
+
+<p><b>Methodology &amp; transparency note.</b> Search for the 64-leaf Pythagorean tree, rational certificates, and Lean 4 proof generation was assisted by automated multi-agent optimization tooling; every mathematical claim in Theorem 1.1 and Corollary 1.2 is deterministically verified from first principles by the Lean 4.24.0 Core kernel.</p>
+
+<h2>References</h2>
+<ol class="refs">
+  <li>S. M. Alzahrani, <i>The Upper Bound of Finite Additive 2-Bases</i>, M.S. Thesis, Kent State University, 2016 (advisor: G. Yu).</li>
+  <li>T. F. Bloom, <i>Erd&#337;s Problem #791</i>, <code>https://www.erdosproblems.com/791</code>, accessed 2026.</li>
+  <li>L. de Moura and S. Ullrich, <i>The Lean 4 Theorem Prover and Programming Language</i>, CADE-28, LNCS 12699, Springer, 2021, pp. 625&ndash;635.</li>
+  <li>P. Erd&#337;s, <i>Problems and results on combinatorial number theory</i>, in: A Survey of Combinatorial Theory, North-Holland, 1973, pp. 117&ndash;138.</li>
+  <li>C. S. G&uuml;nt&uuml;rk and M. B. Nathanson, <i>A new upper bound for finite additive bases</i>, Acta Arith. <b>124</b> (2006), no. 3, 235&ndash;255.</li>
+  <li>W. Klotz, <i>Eine obere Schranke f&uuml;r die Reichweite einer Extremalbasis zweiter Ordnung</i>, J. Reine Angew. Math. <b>238</b> (1969), 161&ndash;168.</li>
+  <li>J. Kohonen, <i>An improved lower bound for finite additive 2-bases</i>, J. Number Theory <b>174</b> (2017), 518&ndash;524.</li>
+  <li>L. Moser, <i>On the representation of 1, 2, &hellip;, n by sums</i>, Acta Arith. <b>6</b> (1960), 11&ndash;13.</li>
+  <li>L. Moser, J. R. Pounder, and J. Riddell, <i>On the cardinality of h-bases for n</i>, J. London Math. Soc. <b>44</b> (1969), 397&ndash;407.</li>
+  <li>A. Mrose, <i>Untere Schranken f&uuml;r die Reichweiten von Extremalbasen fester Ordnung</i>, Abh. Math. Semin. Univ. Hambg. <b>48</b> (1979), 118&ndash;124.</li>
+  <li>H. Rohrbach, <i>Ein Beitrag zur additiven Zahlentheorie</i>, Math. Z. <b>42</b> (1937), 1&ndash;30.</li>
+  <li>G. Yu, <i>Upper bounds for finite additive 2-bases</i>, Proc. Amer. Math. Soc. <b>137</b> (2009), no. 1, 11&ndash;18.</li>
+  <li>G. Yu, <i>A new upper bound for finite additive h-bases</i>, J. Number Theory <b>156</b> (2015), 95&ndash;104.</li>
+</ol>
+
+</body>
+</html>

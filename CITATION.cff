@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this Lean 4 formal proof, rational certificate, or solver toolkit, please cite it as below."
+title: "A Machine-Checked Lower Bound g(n)^2 / n >= 50000 / 21617 > 2.31299 for Finite Additive 2-Bases (Erdős Problem #791)"
+type: software
+authors:
+  - family-names: Zaretsky
+    given-names: Micael
+    email: dzmicaeldz@gmail.com
+version: 1.0.0
+date-released: 2026-12-14
+repository-code: "https://github.com/MicaelZaretsky/erdos791-lean4-2313"
+license: MIT
+keywords:
+  - erdos-problem-791
+  - finite-additive-2-bases
+  - rohrbach-problem
+  - lean4
+  - formal-verification
+  - fourier-analysis
+  - semidefinite-programming
+  - laplace-tilt
